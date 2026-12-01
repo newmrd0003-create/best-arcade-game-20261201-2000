@@ -174,7 +174,7 @@ export function createWorld(random) {
 
     if (harmless) {
       ship.x = FIELD.width / 2 + Math.sin(state.elapsed * 0.5) * 120;
-      ship.y = FIELD.height * 0.78 + Math.sin(state.elapsed * 0.9) * 12;
+      ship.y = FIELD.height * 0.87 + Math.sin(state.elapsed * 0.9) * 8;
       ship.tilt = Math.cos(state.elapsed * 0.5) * 0.12;
     } else {
       const len = Math.hypot(steer.x, steer.y);

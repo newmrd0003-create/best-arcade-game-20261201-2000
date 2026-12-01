@@ -16,7 +16,8 @@ const PAUSE = new Set(['KeyP', 'Escape']);
 export function createInput(target) {
   const held = { up: false, down: false, left: false, right: false };
   let actions = 0;
-  let firing = false;
+  let spaceHeld = false;
+  let mouseHeld = false;
   let mouse = null;
 
   window.addEventListener('keydown', (event) => {
@@ -25,6 +26,7 @@ export function createInput(target) {
     else if (LEFT.has(event.code)) held.left = true;
     else if (RIGHT.has(event.code)) held.right = true;
     else if (CONFIRM.has(event.code)) {
+      spaceHeld = true;
       if (!event.repeat) actions |= ACTION_CONFIRM;
     } else if (PAUSE.has(event.code)) {
       if (!event.repeat) actions |= ACTION_PAUSE;
@@ -36,11 +38,15 @@ export function createInput(target) {
     else if (DOWN.has(event.code)) held.down = false;
     else if (LEFT.has(event.code)) held.left = false;
     else if (RIGHT.has(event.code)) held.right = false;
+    else if (CONFIRM.has(event.code)) {
+      spaceHeld = false;
+    }
   });
   // A key released while the tab is hidden never sends keyup: let go of everything on blur.
   window.addEventListener('blur', () => {
     held.up = held.down = held.left = held.right = false;
-    firing = false;
+    spaceHeld = false;
+    mouseHeld = false;
   });
   target.addEventListener('pointermove', (event) => {
     const rect = target.getBoundingClientRect();
@@ -48,12 +54,12 @@ export function createInput(target) {
   });
   target.addEventListener('pointerdown', (event) => {
     if (event.button === 0) {
-      firing = true;
+      mouseHeld = true;
       actions |= ACTION_CONFIRM;
     }
   });
   window.addEventListener('pointerup', () => {
-    firing = false;
+    mouseHeld = false;
   });
 
   return {
@@ -66,7 +72,7 @@ export function createInput(target) {
     },
     /** Is the fire button held (Space or mouse button)? */
     get firing() {
-      return firing;
+      return spaceHeld || mouseHeld;
     },
     /** The one-shot presses since the last call, as ACTION_* flags. */
     takeActions() {

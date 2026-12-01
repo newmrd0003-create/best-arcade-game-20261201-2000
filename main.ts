@@ -47,7 +47,9 @@ try {
   const dossier = buildDossier(out, caps);
   if (dossier.length === 0) throw new Error('buildDossier wrote an empty dossier');
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log(`main.ts: wrote ${shots.length} screenshots and dossier.json (${dossier.length} bytes) to ${out}`);
+  const { createHash } = await import('node:crypto');
+  const dossierSha = createHash('sha256').update(dossier).digest('hex');
+  console.log(`main.ts: wrote ${shots.length} screenshots and dossier.json (${dossier.length} bytes, sha256 ${dossierSha}) to ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
